@@ -58,6 +58,7 @@ class ServerProfile
         if (isset(self::PLUGIN_LOADERS[$platform])) {
             return self::PLUGIN_LOADERS[$platform];
         }
+
         // Quilt uruchamia też mody Fabric.
         return match ($platform) {
             'quilt' => ['quilt', 'fabric'],

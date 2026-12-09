@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\AuditLog;
 use App\Models\IpPool;
 use App\Models\OsTemplate;
+use App\Models\OsTemplateGroup;
 use App\Models\VpsPackage;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -91,7 +92,7 @@ class CatalogController extends Controller
     {
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:100'],
-            'family' => ['required', Rule::in(array_keys(\App\Models\OsTemplateGroup::FAMILIES))],
+            'family' => ['required', Rule::in(array_keys(OsTemplateGroup::FAMILIES))],
             'os_template_group_id' => ['nullable', 'integer', 'exists:os_template_groups,id'],
             'version' => ['required', 'string', 'max:32'],
             // Sama nazwa pliku, bez ścieżki — układ katalogów należy do agenta,

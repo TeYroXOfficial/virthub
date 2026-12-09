@@ -10,6 +10,7 @@ use App\Models\TemplateDownload;
 use App\Models\User;
 use App\Support\OsIcon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Queue;
 use Tests\TestCase;
@@ -49,7 +50,7 @@ class DownloadProgressTest extends TestCase
             ->assertJsonPath('data.0.detail', '42% · 12.3MB/s')
             ->assertJsonPath('data.0.finished', false);
 
-        \Illuminate\Support\Facades\Cache::flush();
+        Cache::flush();
 
         $this->actingAs($this->admin)->getJson(route('panel.admin.downloads.status'))
             ->assertJsonPath('data.0.finished', true);

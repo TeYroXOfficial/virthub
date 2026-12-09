@@ -11,8 +11,11 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class TemplateDownload extends Model
 {
     public const STATUS_QUEUED = 'queued';
+
     public const STATUS_DOWNLOADING = 'downloading';
+
     public const STATUS_READY = 'ready';
+
     public const STATUS_FAILED = 'failed';
 
     protected $fillable = [

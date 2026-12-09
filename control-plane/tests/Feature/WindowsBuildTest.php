@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Domain\Agent\ServerPayload;
+use App\Domain\Provisioning\TemplateCatalog;
 use App\Jobs\PrefetchTemplateJob;
 use App\Models\Hypervisor;
 use App\Models\OsTemplate;
@@ -94,7 +95,7 @@ class WindowsBuildTest extends TestCase
     public function test_klient_widzi_windows_dopiero_po_zbudowaniu(): void
     {
         $template = OsTemplate::factory()->create(['family' => 'windows', 'image_file' => 'windows-server-2022.qcow2', 'build_recipe' => 'windows-2022']);
-        $ids = fn () => app(\App\Domain\Provisioning\TemplateCatalog::class)->choices(['kvm'])->flatMap(fn ($c) => $c['templates']->pluck('id'))->all();
+        $ids = fn () => app(TemplateCatalog::class)->choices(['kvm'])->flatMap(fn ($c) => $c['templates']->pluck('id'))->all();
         $this->assertNotContains($template->id, $ids());
 
         TemplateDownload::create(['os_template_id' => $template->id, 'hypervisor_id' => Hypervisor::factory()->create()->id, 'status' => 'ready']);

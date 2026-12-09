@@ -8,6 +8,7 @@ use App\Models\OsTemplate;
 use App\Models\Server;
 use App\Models\User;
 use App\Models\VpsPackage;
+use App\Rules\SshPublicKey;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Queue;
@@ -50,7 +51,7 @@ class IsolationTest extends TestCase
     public function test_poprawny_klucz_z_komentarzem(): void
     {
         $this->assertTrue((bool) preg_match(
-            \App\Rules\SshPublicKey::PATTERN,
+            SshPublicKey::PATTERN,
             'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGtest jan@laptop.local',
         ));
     }

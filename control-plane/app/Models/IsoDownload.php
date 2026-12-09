@@ -8,8 +8,11 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class IsoDownload extends Model
 {
     public const STATUS_QUEUED = 'queued';
+
     public const STATUS_DOWNLOADING = 'downloading';
+
     public const STATUS_READY = 'ready';
+
     public const STATUS_FAILED = 'failed';
 
     protected $fillable = ['iso_image_id', 'hypervisor_id', 'status', 'agent_job_id', 'error', 'finished_at'];

@@ -77,7 +77,7 @@ class AdminPanelTest extends TestCase
         Server::factory()->create(['hypervisor_id' => $hypervisor->id]);
         VpsPackage::factory()->create();
         OsTemplate::factory()->create();
-        \App\Models\IpPool::factory()->create(['hypervisor_id' => $hypervisor->id]);
+        IpPool::factory()->create(['hypervisor_id' => $hypervisor->id]);
 
         foreach ([
             'panel.admin.index',

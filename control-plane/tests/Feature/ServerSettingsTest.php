@@ -12,6 +12,7 @@ use App\Models\ServerJob;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Queue;
 use Tests\TestCase;
@@ -169,7 +170,7 @@ class ServerSettingsTest extends TestCase
             ->assertJsonPath('job.stage_progress', 20)
             ->assertJsonPath('transitioning', true);
 
-        \Illuminate\Support\Facades\Cache::flush();
+        Cache::flush();
 
         // Węzeł skończył — status stosuje wynik od razu, bez czekania na callback.
         $this->actingAs($this->owner)->getJson(route('panel.servers.status', $this->server))

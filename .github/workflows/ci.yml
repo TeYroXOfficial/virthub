@@ -55,6 +55,10 @@ jobs:
         working-directory: control-plane
         run: composer install --prefer-dist --no-interaction --no-progress
 
+      - name: Formatowanie (Pint)
+        working-directory: control-plane
+        run: vendor/bin/pint --test
+
       - name: Konfiguracja środowiska
         working-directory: control-plane
         run: |

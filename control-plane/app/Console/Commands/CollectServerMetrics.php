@@ -5,6 +5,8 @@ namespace App\Console\Commands;
 use App\Domain\Agent\AgentClient;
 use App\Domain\Agent\AgentException;
 use App\Domain\Metrics\ServerMetrics;
+use App\Domain\Metrics\Traffic;
+use App\Domain\Provisioning\GuestOs;
 use App\Enums\ServerState;
 use App\Models\Hypervisor;
 use App\Models\Server;
@@ -27,7 +29,7 @@ class CollectServerMetrics extends Command
     public function handle(): int
     {
         $collected = 0;
-        $guestOs = app(\App\Domain\Provisioning\GuestOs::class);
+        $guestOs = app(GuestOs::class);
 
         Hypervisor::query()->where('status', Hypervisor::STATUS_ONLINE)->each(
             function (Hypervisor $hypervisor) use (&$collected, $guestOs) {
@@ -61,7 +63,7 @@ class CollectServerMetrics extends Command
         );
 
         // Nowy miesiąc, zwiększony limit, wyzerowany licznik — odblokowanie.
-        $released = app(\App\Domain\Metrics\Traffic::class)->releaseEligible();
+        $released = app(Traffic::class)->releaseEligible();
         if ($released > 0) {
             $this->info("Odblokowano {$released} maszyn po limicie transferu.");
         }
@@ -108,7 +110,7 @@ class CollectServerMetrics extends Command
 
         // Liczniki są narastające — przyrost od poprzedniej próbki, nawet
         // sprzed przerwy, to rzeczywisty ruch (w przeciwieństwie do szybkości).
-        $traffic = app(\App\Domain\Metrics\Traffic::class);
+        $traffic = app(Traffic::class);
         $traffic->record(
             $server,
             $previous?->only(['net_rx_bytes', 'net_tx_bytes']),

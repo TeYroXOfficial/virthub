@@ -11,6 +11,7 @@ use App\Http\Controllers\Controller;
 use App\Models\AppAddon;
 use App\Models\AppJob;
 use App\Models\AppServer;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
@@ -203,7 +204,7 @@ class AppContentController extends Controller
             return [$fn(), null];
         } catch (ContentException $e) {
             return [null, $e->getMessage()];
-        } catch (\Illuminate\Http\Client\ConnectionException) {
+        } catch (ConnectionException) {
             return [null, __('Serwis nie odpowiada — spróbuj za chwilę.')];
         }
     }

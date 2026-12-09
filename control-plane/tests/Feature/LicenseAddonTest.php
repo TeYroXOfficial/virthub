@@ -10,6 +10,7 @@ use App\Domain\Licensing\Signature;
 use App\Models\Setting;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Factory;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Http;
@@ -92,7 +93,7 @@ class LicenseAddonTest extends TestCase
         $this->fakeServer($this->token(['addons' => ['onidel' => []]]));
         $license->refresh();
         Http::swap(new Factory);
-        Http::fake(fn () => throw new \Illuminate\Http\Client\ConnectionException('timeout'));
+        Http::fake(fn () => throw new ConnectionException('timeout'));
         $this->travel(6)->days();
         $this->assertSame(LicenseManager::STATE_VALID, $license->refresh()['state']);
         $this->travel(2)->days();

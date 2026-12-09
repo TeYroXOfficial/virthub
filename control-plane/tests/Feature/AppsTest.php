@@ -9,14 +9,17 @@ use App\Domain\Apps\AppProvisioner;
 use App\Domain\Apps\EggImporter;
 use App\Domain\Network\IpPoolManager;
 use App\Jobs\InstallAppJob;
+use App\Models\AppAllocation;
 use App\Models\AppEgg;
 use App\Models\AppJob;
 use App\Models\AppPlan;
 use App\Models\AppServer;
 use App\Models\Hypervisor;
+use App\Models\Server;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Request;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Validation\ValidationException;
@@ -112,8 +115,8 @@ class AppsTest extends TestCase
     {
         $app = $this->order();
         $other = User::factory()->create(['role' => User::ROLE_CUSTOMER, 'email' => 'inny@example.com']);
-        \App\Models\Server::factory()->create(['user_id' => $other->id, 'hostname' => 'vps-klienta.example.com', 'hypervisor_id' => $this->node->id]);
-        \App\Models\Server::factory()->create(['user_id' => $other->id, 'hostname' => 'kontener.example.com', 'virtualization' => 'lxc']);
+        Server::factory()->create(['user_id' => $other->id, 'hostname' => 'vps-klienta.example.com', 'hypervisor_id' => $this->node->id]);
+        Server::factory()->create(['user_id' => $other->id, 'hostname' => 'kontener.example.com', 'virtualization' => 'lxc']);
         $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
 
         $this->actingAs($admin)->get(route('panel.admin.services'))->assertOk()
@@ -401,7 +404,7 @@ class AppsTest extends TestCase
 
             return Http::response(['size' => 1]);
         }]);
-        $file = \Illuminate\Http\UploadedFile::fake()->createWithContent('world.zip', str_repeat('x', 9 * 1024 * 1024));
+        $file = UploadedFile::fake()->createWithContent('world.zip', str_repeat('x', 9 * 1024 * 1024));
 
         $this->actingAs($this->customer)->post(route('panel.apps.files.upload', $app), ['path' => 'saves', 'files' => [$file]])
             ->assertSessionHasNoErrors();
@@ -445,7 +448,7 @@ class AppsTest extends TestCase
         $this->actingAs($this->customer)->delete(route('panel.apps.destroy', $app), ['confirm' => '1'])->assertRedirect(route('panel.apps.index'));
 
         $this->assertModelMissing($app);
-        $this->assertSame(0, \App\Models\AppAllocation::query()->whereNotNull('app_server_id')->count());
+        $this->assertSame(0, AppAllocation::query()->whereNotNull('app_server_id')->count());
         Http::assertSent(fn (Request $r) => $r->method() === 'DELETE' && str_ends_with($r->url(), "/apps/{$app->uuid}"));
         $this->assertSame(10, app(AppPorts::class)->freeCount($this->node->fresh()));
     }

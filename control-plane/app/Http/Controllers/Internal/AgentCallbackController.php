@@ -2,8 +2,10 @@
 
 namespace App\Http\Controllers\Internal;
 
+use App\Domain\Apps\AppJobApplier;
 use App\Domain\Provisioning\AgentResultApplier;
 use App\Http\Controllers\Controller;
+use App\Models\AppJob;
 use App\Models\ServerJob;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -67,7 +69,7 @@ class AgentCallbackController extends Controller
     /** Wynik zadania aplikacji (instalacja, reinstalacja) — ta sama ochrona podpisem. */
     private function appCallback(Request $request, string $agentJobId, array $payload): JsonResponse
     {
-        $job = \App\Models\AppJob::with('server.hypervisor')->where('agent_job_id', $agentJobId)->first();
+        $job = AppJob::with('server.hypervisor')->where('agent_job_id', $agentJobId)->first();
 
         if ($job === null || $job->server?->hypervisor === null) {
             return response()->json(['message' => 'Nieznane zadanie.'], 404);
@@ -79,7 +81,7 @@ class AgentCallbackController extends Controller
             return response()->json(['message' => __('Nieprawidłowy podpis.')], 401);
         }
 
-        app(\App\Domain\Apps\AppJobApplier::class)->apply($job, [
+        app(AppJobApplier::class)->apply($job, [
             'status' => $payload['status'] ?? 'failed',
             'error' => $payload['error'] ?? null,
         ]);

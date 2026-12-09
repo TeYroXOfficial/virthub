@@ -4,6 +4,7 @@ namespace App\Jobs;
 
 use App\Domain\Agent\AgentClient;
 use App\Domain\Agent\AgentException;
+use App\Domain\Provisioning\CloudImageChecksum;
 use App\Models\TemplateDownload;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
@@ -50,7 +51,7 @@ class PrefetchTemplateJob implements ShouldQueue
                     $template->isContainer() => $client->prefetchImage($template->image_file),
                     $template->isBuilt() => $client->buildTemplate($template->buildRequest()),
                     default => $client->downloadTemplate($template->image_file, $template->source_url, $template->checksum_url
-                        ? app(\App\Domain\Provisioning\CloudImageChecksum::class)->resolve($template->source_url, $template->checksum_url)
+                        ? app(CloudImageChecksum::class)->resolve($template->source_url, $template->checksum_url)
                         : []),
                 };
 

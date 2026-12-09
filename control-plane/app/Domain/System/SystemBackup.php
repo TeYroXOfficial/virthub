@@ -4,6 +4,7 @@ namespace App\Domain\System;
 
 use App\Models\AuditLog;
 use App\Models\Setting;
+use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
@@ -62,7 +63,7 @@ class SystemBackup
     }
 
     /** Tworzy archiwum i zwraca jego nazwę. */
-    public function create(?\App\Models\User $actor = null): string
+    public function create(?User $actor = null): string
     {
         File::ensureDirectoryExists(self::directory(), 0700);
         $stamp = 'virthub-panel-'.now()->format('Ymd-His');
@@ -110,7 +111,7 @@ class SystemBackup
         return $name;
     }
 
-    public function delete(string $name, ?\App\Models\User $actor = null): bool
+    public function delete(string $name, ?User $actor = null): bool
     {
         $path = $this->path($name);
         if ($path === null) {

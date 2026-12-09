@@ -3,6 +3,8 @@
 namespace App\Domain\Apps\Content;
 
 use App\Domain\Agent\AgentClient;
+use App\Domain\Apps\AppPayload;
+use App\Domain\Apps\EggImporter;
 use App\Jobs\InstallContentJob;
 use App\Models\AppAddon;
 use App\Models\AppEgg;
@@ -207,7 +209,7 @@ class ContentManager
                 'label' => $label,
                 'exclusive' => true,
                 'steps' => array_map(fn ($s) => array_filter($s, fn ($v) => $v !== null), $steps),
-                'spec' => \App\Domain\Apps\AppPayload::spec($app->refresh()),
+                'spec' => AppPayload::spec($app->refresh()),
             ],
             'minecraft' => [
                 'platform' => $plan['loader'],
@@ -227,7 +229,7 @@ class ContentManager
         $egg = $app->egg?->hasFeature('modpacks') ? $app->egg : AppEgg::query()->where('builtin_key', 'minecraft-modded')->first();
         if ($egg === null) {
             // Panel zaktualizowany, a szablony jeszcze nie — wgrywamy wbudowane.
-            app(\App\Domain\Apps\EggImporter::class)->importBuiltin();
+            app(EggImporter::class)->importBuiltin();
             $egg = AppEgg::query()->where('builtin_key', 'minecraft-modded')->first();
         }
         if ($egg === null) {

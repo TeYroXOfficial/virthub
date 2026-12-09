@@ -15,6 +15,7 @@ use App\Models\ProductCategory;
 use App\Models\ProviderAccount;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Routing\Middleware\ThrottleRequests;
 use Illuminate\Support\Facades\Mail;
 use Tests\TestCase;
 
@@ -36,7 +37,7 @@ class ExternalResellingTest extends TestCase
         parent::setUp();
         Mail::fake();
         // Wszystkie akcje w jednej minucie — limity zapytań nie są tu przedmiotem testu.
-        $this->withoutMiddleware(\Illuminate\Routing\Middleware\ThrottleRequests::class);
+        $this->withoutMiddleware(ThrottleRequests::class);
         FakeProviderDriver::reset();
         app(ProviderRegistry::class)->register('fake', 'Fake Cloud', FakeProviderDriver::class);
         $this->admin = User::factory()->create(['role' => User::ROLE_ADMIN]);

@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Domain\Provisioning\AgentResultApplier;
 use App\Domain\Provisioning\IsoLibrary;
+use App\Domain\Provisioning\ServerProvisioner;
 use App\Enums\ServerState;
 use App\Jobs\DownloadIsoJob;
 use App\Jobs\RunServerActionJob;
@@ -20,6 +21,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Queue;
+use Illuminate\Validation\ValidationException;
 use Tests\TestCase;
 
 class IsoRebuildTest extends TestCase
@@ -105,7 +107,7 @@ class IsoRebuildTest extends TestCase
         ]);
         Http::fake(['*' => Http::response(['job_id' => 'agent-1', 'status' => 'queued'], 202)]);
 
-        $job = app(\App\Domain\Provisioning\ServerProvisioner::class)
+        $job = app(ServerProvisioner::class)
             ->rebuild($this->server, OsTemplate::factory()->create());
         (new RunServerActionJob($job->id))->handle();
 
@@ -241,7 +243,7 @@ class IsoRebuildTest extends TestCase
         $iso = $this->readyIso();
         $this->server->forceFill(['iso_image_id' => $iso->id])->save();
 
-        $this->expectException(\Illuminate\Validation\ValidationException::class);
+        $this->expectException(ValidationException::class);
         app(IsoLibrary::class)->delete($iso);
     }
 }
