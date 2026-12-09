@@ -102,7 +102,7 @@ class ServerPolicy
      * maszyny wprost: usługę ze sklepu anuluje w billingu (z wybranym
      * terminem), a maszynę z zewnętrznego billingu (WHMCS, Blesta,
      * Paymenter) usuwa tamten system przez API. Wyjątek: maszyny z pakietu
-     * zasobów, które klient sam tworzy i usuwa w ramach budżetu.
+     * zasobów, któremu administrator pozwolił na usuwanie przez klienta.
      */
     public function destroy(User $user, Server $server): bool
     {
@@ -111,6 +111,7 @@ class ServerPolicy
         }
 
         return $server->resource_pack_id !== null && $server->user_id === $user->id
+            && (bool) $server->resourcePack?->customer_can_delete
             && $this->allowed($user, $server, 'servers.delete', destructive: true);
     }
 

@@ -46,7 +46,7 @@ class ResourcePackController extends Controller
     public function destroy(ResourcePack $pack): RedirectResponse
     {
         if ($pack->servers()->exists()) {
-            return back()->withErrors(['pack' => __('Pakiet ma maszyny — klient musi je najpierw usunąć (albo usuń je w administracji).')]);
+            return back()->withErrors(['pack' => __('Pakiet ma maszyny — usuń je najpierw w administracji.')]);
         }
         AuditLog::record('resource_pack.deleted', $pack, ['name' => $pack->name]);
         $pack->delete();
@@ -75,6 +75,6 @@ class ResourcePackController extends Controller
         $data['price_ip_hour'] = (int) ($data['price_ip_hour'] ?? 0);
         $data['traffic_gb'] ??= null;
 
-        return $data + ['is_active' => $request->boolean('is_active')];
+        return $data + ['is_active' => $request->boolean('is_active'), 'customer_can_delete' => $request->boolean('customer_can_delete')];
     }
 }

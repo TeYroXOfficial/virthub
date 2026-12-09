@@ -94,6 +94,9 @@ class SelfService
         if (! $server->isSelfService()) {
             throw ValidationException::withMessages(['pack' => __('Tę maszynę można usunąć tylko przez obsługę — nie pochodzi z samoobsługi.')]);
         }
+        if (! $actor->isStaff() && ! $server->resourcePack?->customer_can_delete) {
+            throw ValidationException::withMessages(['pack' => __('Maszyny z tego pakietu usuwa obsługa — napisz zgłoszenie.')]);
+        }
         $this->provisioner->destroy($server, $actor);
         AuditLog::record('self_service.destroyed', $server, ['hostname' => $server->hostname], $actor);
     }
