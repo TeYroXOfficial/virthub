@@ -54,7 +54,7 @@ class UpdatesController extends Controller
         $error = $this->requestNodeUpdate($hypervisor);
 
         return $error === null
-            ? back()->with('status', __('Zlecono aktualizację węzła :name.', ['name' => $hypervisor->name]))
+            ? back()->with('status', __('Zlecono aktualizację węzła :name. Węzeł instaluje poprawki jądra i QEMU/libvirt, a na koniec restartuje agenta (zwykle 1–3 minuty). Potem kliknij „Sprawdź teraz”; nowe jądro zadziała po restarcie węzła.', ['name' => $hypervisor->name]))
             : back()->withErrors(['update' => $error]);
     }
 

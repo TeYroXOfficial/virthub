@@ -189,6 +189,20 @@ if [ "$KERNEL_UPDATES" != "0" ] && command -v apt-get >/dev/null 2>&1; then
         fi
     fi
 
+    # Warstwa wirtualizacji (QEMU, libvirt, Incus) — tu jest większość luk z bazy
+    # w panelu. Działające maszyny dostają nowe QEMU przy następnym uruchomieniu;
+    # libvirtd/Incus restartują się bez zatrzymywania maszyn.
+    virt="$(dpkg-query -W -f='${db:Status-Abbrev} ${Package}\n' 'qemu-*' 'libvirt*' 'incus*' 2>/dev/null \
+        | awk '$1 ~ /^ii/ {print $2}' | sort -u | tr '\n' ' ')"
+    if [ -n "$virt" ]; then
+        # shellcheck disable=SC2086
+        if apt-get install -y -qq --only-upgrade -o Dpkg::Options::=--force-confold $virt >/dev/null 2>&1; then
+            ok "QEMU/libvirt/Incus z najnowszymi poprawkami dostępnymi w repozytorium"
+        else
+            warn "Nie udało się zaktualizować QEMU/libvirt/Incus (apt-get install --only-upgrade)."
+        fi
+    fi
+
     # Poprawki bezpieczeństwa (w tym jądra) instalują się same; restart węzła
     # zostaje decyzją administratora — panel pokazuje, że jest potrzebny.
     if ! dpkg-query -W -f='${db:Status-Abbrev}' unattended-upgrades 2>/dev/null | grep -q '^ii'; then

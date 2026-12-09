@@ -512,6 +512,14 @@ class AgentClient
         // generycznego „błąd serwera", bo to on wie, co konkretnie zawiodło.
         $detail = $response->json('detail') ?? $response->body();
 
+        // Strona błędu nginx-a przed agentem (502/503/504) — agent na węźle nie
+        // odpowiada: restartuje się po aktualizacji albo usługa stoi.
+        if ($response->json('detail') === null && in_array($response->status(), [502, 503, 504], true)) {
+            $detail = __('agent na węźle nie odpowiada (HTTP :status). Jeśli przed chwilą zlecono aktualizację lub restart, spróbuj za minutę; inaczej sprawdź na węźle: systemctl status virthub-agent oraz journalctl -u virthub-agent -n 100.', ['status' => $response->status()]);
+        } elseif (! is_string($detail)) {
+            $detail = json_encode($detail, JSON_UNESCAPED_UNICODE);
+        }
+
         Log::warning(__('Agent odrzucił żądanie'), [
             'hypervisor' => $this->hypervisor->id,
             'request' => "{$method} {$path}",

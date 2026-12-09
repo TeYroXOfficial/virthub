@@ -70,6 +70,21 @@ class NodeSecurityTest extends TestCase
         $this->assertSame(8, $node->last_health['cpu_cores_total'], 'reszta raportu zostaje');
     }
 
+    public function test_agent_niedostepny_za_nginxem_daje_czytelny_blad(): void
+    {
+        $node = Hypervisor::factory()->create(['name' => 'fastkvm', 'enrolled_at' => now()]);
+        Http::fake(['*/system/security' => Http::response('<html><head><title>502 Bad Gateway</title></head><body><center><h1>502 Bad Gateway</h1></center><hr><center>nginx</center></body></html>', 502)]);
+
+        $this->actingAs($this->admin)->post(route('panel.admin.security.check', $node))
+            ->assertRedirect()
+            ->assertSessionHasErrors();
+
+        $error = session('errors')->first();
+        $this->assertStringContainsString('agent na węźle nie odpowiada (HTTP 502)', $error);
+        $this->assertStringContainsString('systemctl status virthub-agent', $error);
+        $this->assertStringNotContainsString('<html>', $error);
+    }
+
     public function test_nowe_luki_z_bazy_osv_trafiaja_na_strone(): void
     {
         $report = $this->report('ok', false, 'mitigated') + ['packages' => ['ecosystem' => 'Debian:12', 'items' => [

@@ -69,7 +69,7 @@
                     </form>
                     @if ($canUpdate)
                         <form method="POST" action="{{ route('panel.admin.updates.node', $node) }}" style="margin:0"
-                              data-confirm="{{ __('Zaktualizować węzeł :name? Aktualizacja zastosuje zabezpieczenia i zainstaluje nowe jądro; maszyny działają dalej.', ['name' => $node->name]) }}">
+                              data-confirm="{{ __('Zaktualizować węzeł :name? Aktualizacja zastosuje zabezpieczenia oraz zainstaluje nowe jądro, QEMU i libvirt; maszyny działają dalej.', ['name' => $node->name]) }}">
                             @csrf
                             <button class="btn btn-sm btn-primary" type="submit"><x-icon name="shield" :size="14"/> {{ __('Zastosuj zabezpieczenia') }}</button>
                         </form>

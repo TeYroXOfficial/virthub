@@ -1071,7 +1071,6 @@
     "Zezwól na ruch przychodzący": "Allow inbound traffic",
     "Zlecenie czeka w kolejce panelu…": "The request is waiting in the panel queue…",
     "Zlecono aktualizację panelu. Potrwa kilka minut — w tym czasie panel może chwilowo nie odpowiadać.": "Panel update requested. It will take a few minutes — the panel may briefly not respond during that time.",
-    "Zlecono aktualizację węzła :name.": "Update requested for node :name.",
     "Zlecono aktualizację węzłów: ": "Update requested for nodes: ",
     "Zlecono usunięcie: ": "Deletion requested: ",
     "Zmiana pakietu": "Package change",
@@ -1973,7 +1972,6 @@
     "Węzły podatne na ucieczki z maszyn: :count.": "Nodes vulnerable to machine escapes: :count.",
     "Zabezpieczenia stosuje aktualizacja węzła. Poprawka w jądrze zaczyna działać dopiero po restarcie węzła — zrób go w oknie serwisowym, bo zatrzymuje maszyny klientów.": "A node update applies the protections. A kernel fix only takes effect after the node reboots — do it in a maintenance window, as it stops customer machines.",
     "Zagnieżdżona wirtualizacja": "Nested virtualization",
-    "Zaktualizować węzeł :name? Aktualizacja zastosuje zabezpieczenia i zainstaluje nowe jądro; maszyny działają dalej.": "Update node :name? The update applies the protections and installs a new kernel; machines keep running.",
     "Zastosuj zabezpieczenia": "Apply protections",
     "Zobacz i zabezpiecz": "Review and protect",
     "brak raportu": "no report",
@@ -4440,5 +4438,8 @@
     "ucieczka z maszyny": "VM escape",
     "przekracza granicę gość/host": "crosses the guest/host boundary",
     "Pobieranie opisów luk: :done z :total. Pierwsze sprawdzenie trwa kilka minut, kolejne kilka sekund — odśwież stronę.": "Downloading vulnerability descriptions: :done of :total. The first check takes a few minutes, later ones a few seconds. Refresh the page.",
-    "Kliknij „Sprawdź teraz” — lista luk pojawi się po kilku sekundach. Bez tego panel sprawdzi węzeł sam w ciągu 10 minut.": "Click \"Check now\" and the list appears within seconds. Otherwise the panel checks the node by itself within 10 minutes."
+    "Kliknij „Sprawdź teraz” — lista luk pojawi się po kilku sekundach. Bez tego panel sprawdzi węzeł sam w ciągu 10 minut.": "Click \"Check now\" and the list appears within seconds. Otherwise the panel checks the node by itself within 10 minutes.",
+    "Zlecono aktualizację węzła :name. Węzeł instaluje poprawki jądra i QEMU/libvirt, a na koniec restartuje agenta (zwykle 1–3 minuty). Potem kliknij „Sprawdź teraz”; nowe jądro zadziała po restarcie węzła.": "Update requested for node :name. The node installs kernel and QEMU/libvirt patches, then restarts its agent (usually 1-3 minutes). Then click “Check now”; a new kernel takes effect after the node reboots.",
+    "Zaktualizować węzeł :name? Aktualizacja zastosuje zabezpieczenia oraz zainstaluje nowe jądro, QEMU i libvirt; maszyny działają dalej.": "Update node :name? The update applies the protections and installs a new kernel, QEMU and libvirt; machines keep running.",
+    "agent na węźle nie odpowiada (HTTP :status). Jeśli przed chwilą zlecono aktualizację lub restart, spróbuj za minutę; inaczej sprawdź na węźle: systemctl status virthub-agent oraz journalctl -u virthub-agent -n 100.": "the node agent is not responding (HTTP :status). If an update or restart was just requested, try again in a minute; otherwise check on the node: systemctl status virthub-agent and journalctl -u virthub-agent -n 100."
 }
