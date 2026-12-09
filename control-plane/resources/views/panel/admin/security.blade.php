@@ -41,7 +41,7 @@
             <li>{{ __('Sprawdza, czy działające jądro ma poprawki znanych ucieczek z maszyn. Jeśli tak — zagnieżdżona wirtualizacja jest dozwolona automatycznie; jeśli nie — wyłączona (kvm_intel / kvm_amd nested=0), chyba że włączysz ją przełącznikiem przy węźle.') }}</li>
             <li>{{ __('Maszyny KVM widzą wirtualizację sprzętową (vmx/svm) tylko wtedy, gdy zagnieżdżanie jest na węźle włączone.') }}</li>
             <li>{{ __('Pilnuje EPT/NPT — bez nich KVM używa podatnego shadow MMU dla każdej maszyny.') }}</li>
-            <li>{{ __('Instaluje najnowsze jądro z repozytorium i włącza automatyczne poprawki bezpieczeństwa (bez automatycznego restartu).') }}</li>
+            <li>{{ __('Instaluje najnowsze jądro, QEMU, libvirt i Incusa z repozytorium i włącza automatyczne poprawki bezpieczeństwa (bez automatycznego restartu).') }}</li>
             <li>{{ __('Kontenery LXC i aplikacje nie mają dostępu do /dev/kvm, więc same nie są drogą do tych ataków.') }}</li>
             <li>{{ __('Co 6 godzin sprawdza wersje jądra, QEMU, libvirt i Incusa na węzłach w bazie luk OSV.dev (Debian, Ubuntu) — nowo ogłoszone CVE pojawiają się tu bez aktualizacji panelu.') }}</li>
         </ul>
@@ -50,7 +50,7 @@
 
     @forelse ($nodes as $node)
         @php $r = $node->securityReport(); @endphp
-        <div class="card" id="node-{{ $node->id }}" style="margin-top:16px">
+        <div class="card" id="node-{{ $node->id }}" data-node="{{ $node->id }}" data-check-url="{{ route('panel.admin.security.check', $node) }}" style="margin-top:16px">
             <div class="dash-head" style="padding:0 0 10px">
                 <h3 class="card-title" style="margin:0">
                     <x-icon name="node" :size="16"/>
@@ -77,9 +77,18 @@
                 </div>
             </div>
 
+            @if ($canUpdate)
+                <div class="alert alert-info" data-update-box hidden style="margin-bottom:12px"><div data-update-text></div></div>
+            @endif
+
             @if (! $r)
                 <p class="muted">{{ __('Agent na tym węźle nie raportuje jeszcze stanu bezpieczeństwa — zaktualizuj węzeł.') }}</p>
             @else
+                @if (($r['checked_at'] ?? 0) < now()->subMinutes(30)->getTimestamp())
+                    <div class="alert alert-warning" style="margin-bottom:12px"><div>
+                        {{ __('Raport jest sprzed :ago — węzeł od tego czasu go nie odświeżył, więc może nie pokazywać obecnego jądra ani pakietów. Kliknij „Sprawdź teraz”; jeśli wyjdzie błąd, agent na węźle nie działa (systemctl status virthub-agent).', ['ago' => \Illuminate\Support\Carbon::createFromTimestamp($r['checked_at'] ?? 0)->diffForHumans(null, true)]) }}
+                    </div></div>
+                @endif
                 <dl class="kv" style="margin-bottom:14px">
                     <dt>{{ __('System') }}</dt><dd>{{ $r['os'] ?? '—' }} · {{ $r['arch'] }} · {{ strtoupper($r['cpu_vendor'] ?? '?') }}</dd>
                     <dt>{{ __('Jądro') }}</dt>
@@ -117,6 +126,18 @@
                     <dd>@if ($r['auto_updates'] === null) — @else <span class="pill {{ $r['auto_updates'] ? 'ok' : 'warning' }}">{{ $r['auto_updates'] ? __('włączone') : __('wyłączone') }}</span> @endif</dd>
                     <dt>{{ __('Sprawdzono') }}</dt><dd class="muted">{{ \Illuminate\Support\Carbon::createFromTimestamp($r['checked_at'])->diffForHumans() }}</dd>
                 </dl>
+
+                @php
+                    $staleIds = collect($r['stale_qemu'] ?? [])->map(fn ($n) => preg_match('/^virthub-(\d+)$/', $n, $m) ? (int) $m[1] : null)->filter();
+                    $staleServers = $staleIds->isEmpty() ? collect() : \App\Models\Server::query()->whereIn('id', $staleIds)->orderBy('hostname')->get();
+                @endphp
+                @if ($staleServers->isNotEmpty())
+                    <div class="alert alert-warning" style="margin-bottom:14px"><div>
+                        <strong>{{ __('Maszyny na starej wersji QEMU (:count)', ['count' => $staleServers->count()]) }}</strong>
+                        <p style="margin:4px 0">{{ __('Wystartowały przed aktualizacją QEMU, więc poprawki jeszcze ich nie chronią. Wyłącz i włącz każdą z nich (restart systemu wewnątrz maszyny nie wystarcza) — najlepiej po uzgodnieniu z klientem.') }}</p>
+                        <span>@foreach ($staleServers as $server)<a href="{{ route('panel.servers.show', $server) }}">{{ $server->hostname }}</a>@if (! $loop->last), @endif @endforeach</span>
+                    </div></div>
+                @endif
 
                 @if ($r['kvm_host'] && auth()->user()->isAdmin())
                     <div class="setting-row nested-box">
@@ -264,4 +285,63 @@
     @empty
         <div class="card empty" style="margin-top:16px">{{ __('Brak zainstalowanych węzłów.') }}</div>
     @endforelse
+    @if ($canUpdate && $nodes->isNotEmpty())
+        @push('scripts')
+            <script>
+                // Postęp „Zastosuj zabezpieczenia” na żywo. Gdy aktualizacja się skończy
+                // i agent wstanie, panel sam pobiera świeży raport.
+                (function () {
+                    const labels = {
+                        queued: @js(__('Aktualizacja w kolejce — węzeł zaraz ją podejmie.')),
+                        running: @js(__('Trwa aktualizacja: instalacja poprawek jądra i QEMU/libvirt, potem restart agenta…')),
+                        unreachable: @js(__('Agent restartuje się po aktualizacji — czekam, aż wstanie…')),
+                        stalled: @js(__('Usługa aktualizacji na węźle nie odebrała zlecenia. Zaktualizuj węzeł raz ręcznie (update-node.sh).')),
+                        failed: @js(__('Aktualizacja nie powiodła się:')),
+                        done: @js(__('Aktualizacja zakończona — pobieram świeży raport…')),
+                    };
+                    const seen = {};
+                    const token = document.querySelector('meta[name="csrf-token"]')?.content;
+                    let timer = null;
+
+                    async function refresh() {
+                        let data;
+                        try {
+                            const res = await fetch(@js(route('panel.admin.updates.status')), { headers: { Accept: 'application/json' }, credentials: 'same-origin' });
+                            if (!res.ok) throw new Error(res.status);
+                            data = await res.json();
+                        } catch (e) {
+                            timer = setTimeout(refresh, 10000);
+                            return;
+                        }
+                        let busy = false;
+                        for (const node of data.nodes) {
+                            const card = document.querySelector(`[data-node="${node.id}"]`);
+                            const box = card?.querySelector('[data-update-box]');
+                            if (!box) continue;
+                            const active = ['queued', 'running'].includes(node.state) || (node.state === 'unreachable' && seen[node.id]);
+                            if (active) seen[node.id] = true;
+                            busy = busy || active;
+                            const show = active || ['stalled', 'failed'].includes(node.state) || (node.state === 'done' && seen[node.id]);
+                            box.hidden = !show;
+                            box.className = 'alert ' + (['stalled', 'failed'].includes(node.state) ? 'alert-error' : 'alert-info');
+                            box.querySelector('[data-update-text]').textContent = (labels[node.state] || '') + (node.state === 'failed' && node.message ? ' ' + node.message : '');
+                            if (node.state === 'done' && seen[node.id] && token) {
+                                delete seen[node.id];
+                                const body = new FormData();
+                                body.append('_token', token);
+                                await fetch(card.dataset.checkUrl, { method: 'POST', body, credentials: 'same-origin' }).catch(() => {});
+                                location.hash = 'node-' + node.id;
+                                location.reload();
+                                return;
+                            }
+                        }
+                        clearTimeout(timer);
+                        timer = setTimeout(refresh, busy ? 3000 : 20000);
+                    }
+
+                    refresh();
+                })();
+            </script>
+        @endpush
+    @endif
 @endsection

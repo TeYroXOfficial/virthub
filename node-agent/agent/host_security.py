@@ -254,6 +254,50 @@ class HostSecurity:
         except OSError:
             return {}
 
+    def _stale_qemu(self) -> list[str]:
+        """Maszyny, których proces QEMU wystartował przed aktualizacją pakietu QEMU —
+        działają na starym kodzie, dopóki się ich nie wyłączy i nie włączy
+        (restart systemu w środku maszyny nie wystarcza)."""
+        proc = self._p("/proc")
+        btime = None
+        for line in (_read(proc / "stat") or "").splitlines():
+            if line.startswith("btime "):
+                btime = int(line.split()[1])
+        if btime is None:
+            return []
+        try:
+            ticks = os.sysconf("SC_CLK_TCK")
+        except (ValueError, OSError, AttributeError):
+            ticks = 100
+        stale: list[str] = []
+        try:
+            entries = [p for p in proc.iterdir() if p.name.isdigit()]
+        except OSError:
+            return []
+        for entry in entries:
+            try:
+                argv = (entry / "cmdline").read_bytes().split(b"\0")
+                if not argv or not os.path.basename(argv[0].decode(errors="replace")).startswith(("qemu-system", "qemu-kvm")):
+                    continue
+                args = [a.decode(errors="replace") for a in argv]
+                name = None
+                for i, arg in enumerate(args[:-1]):
+                    if arg == "-name":
+                        value = args[i + 1]
+                        m = re.search(r"(?:^|,)guest=([^,]+)", value)
+                        name = m.group(1) if m else value.split(",")[0]
+                        break
+                if not name:
+                    continue
+                stat = (entry / "stat").read_text(encoding="utf-8", errors="replace")
+                started = btime + int(stat.rsplit(")", 1)[1].split()[19]) / ticks
+                binary = self._p(args[0])
+                if binary.stat().st_mtime > started:
+                    stale.append(name)
+            except (OSError, ValueError, IndexError):
+                continue
+        return sorted(stale)
+
     def _auto_updates(self) -> bool | None:
         conf = self._p("/etc/apt/apt.conf.d/20auto-upgrades")
         if not self._p("/etc/apt").is_dir():
@@ -300,6 +344,12 @@ class HostSecurity:
             findings.append({"severity": "warning", "title": "Automatyczne poprawki bezpieczeństwa wyłączone",
                              "detail": "Zaktualizuj węzeł z panelu — włączy unattended-upgrades (bez automatycznego restartu)."})
 
+        stale_qemu = self._stale_qemu() if self.kvm_host else []
+        if stale_qemu:
+            findings.append({"severity": "warning", "title": "Maszyny działają na starej wersji QEMU",
+                             "detail": f"{len(stale_qemu)} maszyn wystartowało przed aktualizacją QEMU — poprawki zadziałają "
+                                       "dopiero po ich wyłączeniu i włączeniu (restart systemu w maszynie nie wystarcza)."})
+
         cpu_vulns = self._cpu_vulnerabilities()
         for name, state in cpu_vulns.items():
             if state.startswith("Vulnerable"):
@@ -325,6 +375,7 @@ class HostSecurity:
             "issues": issues,
             "findings": findings,
             "cpu_vulnerabilities": cpu_vulns,
+            "stale_qemu": stale_qemu,
             "packages": self._packages(os_info),
         }
 

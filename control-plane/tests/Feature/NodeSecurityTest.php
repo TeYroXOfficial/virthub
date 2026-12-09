@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Domain\Security\VulnerabilityFeed;
 use App\Jobs\ScanVulnerabilitiesJob;
 use App\Models\Hypervisor;
+use App\Models\Server;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Request as HttpRequest;
@@ -68,6 +69,29 @@ class NodeSecurityTest extends TestCase
         $node->refresh();
         $this->assertSame('warning', $node->securityReport()['overall']);
         $this->assertSame(8, $node->last_health['cpu_cores_total'], 'reszta raportu zostaje');
+    }
+
+    public function test_stary_raport_i_maszyny_na_starym_qemu(): void
+    {
+        $report = $this->report('warning', false, 'mitigated');
+        $report['checked_at'] = now()->subHours(3)->getTimestamp();
+        $node = Hypervisor::factory()->create(['name' => 'fastkvm', 'enrolled_at' => now()]);
+        $server = Server::factory()->create(['hostname' => 'stary-qemu.test', 'hypervisor_id' => $node->id]);
+        $report['stale_qemu'] = ['virthub-'.$server->id, 'virthub-999999', 'obca-domena'];
+        $node->forceFill(['last_health' => ['host_security' => $report]])->save();
+
+        $this->actingAs($this->admin)->get(route('panel.admin.security'))
+            ->assertOk()
+            ->assertSee('Raport jest sprzed 3 godziny')
+            ->assertSee('Maszyny na starej wersji QEMU (1)')
+            ->assertSee('stary-qemu.test')
+            ->assertSee('data-update-box', false);
+
+        $report['checked_at'] = time();
+        $report['stale_qemu'] = [];
+        $node->forceFill(['last_health' => ['host_security' => $report]])->save();
+        $this->actingAs($this->admin)->get(route('panel.admin.security'))
+            ->assertOk()->assertDontSee('Raport jest sprzed')->assertDontSee('starej wersji QEMU');
     }
 
     public function test_agent_niedostepny_za_nginxem_daje_czytelny_blad(): void
