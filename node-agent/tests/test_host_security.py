@@ -259,3 +259,27 @@ def test_pwnescape_bez_poprawki_w_jadrze(tmp_path):
     assert status(r, "CVE-2026-99999") == "vulnerable"
     assert r["overall"] == "critical"
     assert status(host(tmp_path / "lxc", pwnescape_patched=False, kvm_host=False), "CVE-2026-99999") == "not_affected"
+
+
+def test_maszyny_na_starym_qemu(tmp_path):
+    import os
+
+    btime = 1_000_000
+    _w(tmp_path / "proc/stat", f"cpu 1 2 3\nbtime {btime}\n")
+    ticks = os.sysconf("SC_CLK_TCK")
+
+    def vm(pid, name, started_after_boot):
+        _w(tmp_path / f"proc/{pid}/cmdline", f"/usr/bin/qemu-system-x86_64\0-name\0guest={name},debug-threads=on\0-m\x002048\0")
+        fields = ["S"] + ["0"] * 18 + [str(int(started_after_boot * ticks))] + ["0"] * 10
+        _w(tmp_path / f"proc/{pid}/stat", f"{pid} (qemu-system-x86) " + " ".join(fields))
+
+    vm(101, "virthub-1", 100)      # wystartowała przed aktualizacją QEMU
+    vm(102, "virthub-2", 5000)     # po aktualizacji
+    _w(tmp_path / "proc/103/cmdline", "/usr/sbin/sshd\0-D\0")
+    _w(tmp_path / "usr/bin/qemu-system-x86_64", "")
+    os.utime(tmp_path / "usr/bin/qemu-system-x86_64", (btime + 1000, btime + 1000))
+
+    r = host(tmp_path)
+    assert r["stale_qemu"] == ["virthub-1"]
+    assert any("starej wersji QEMU" in f["title"] for f in r["findings"])
+    assert host(tmp_path, kvm_host=False)["stale_qemu"] == []

@@ -1955,7 +1955,6 @@
     "Chronione": "Protected",
     "Co robi panel": "What the panel does",
     "EPT / NPT": "EPT / NPT",
-    "Instaluje najnowsze jądro z repozytorium i włącza automatyczne poprawki bezpieczeństwa (bez automatycznego restartu).": "Installs the newest kernel from the repository and enables automatic security updates (without automatic reboots).",
     "Klient z maszyną KVM może przejąć host (np. Januscape, Zapscape).": "A customer with a KVM machine could take over the host (e.g. Januscape, Zapscape).",
     "Kontenery LXC i aplikacje nie mają dostępu do /dev/kvm, więc same nie są drogą do tych ataków.": "LXC containers and applications have no access to /dev/kvm, so they are not a path to these attacks.",
     "Luka": "Vulnerability",
@@ -4441,5 +4440,15 @@
     "Kliknij „Sprawdź teraz” — lista luk pojawi się po kilku sekundach. Bez tego panel sprawdzi węzeł sam w ciągu 10 minut.": "Click \"Check now\" and the list appears within seconds. Otherwise the panel checks the node by itself within 10 minutes.",
     "Zlecono aktualizację węzła :name. Węzeł instaluje poprawki jądra i QEMU/libvirt, a na koniec restartuje agenta (zwykle 1–3 minuty). Potem kliknij „Sprawdź teraz”; nowe jądro zadziała po restarcie węzła.": "Update requested for node :name. The node installs kernel and QEMU/libvirt patches, then restarts its agent (usually 1-3 minutes). Then click “Check now”; a new kernel takes effect after the node reboots.",
     "Zaktualizować węzeł :name? Aktualizacja zastosuje zabezpieczenia oraz zainstaluje nowe jądro, QEMU i libvirt; maszyny działają dalej.": "Update node :name? The update applies the protections and installs a new kernel, QEMU and libvirt; machines keep running.",
-    "agent na węźle nie odpowiada (HTTP :status). Jeśli przed chwilą zlecono aktualizację lub restart, spróbuj za minutę; inaczej sprawdź na węźle: systemctl status virthub-agent oraz journalctl -u virthub-agent -n 100.": "the node agent is not responding (HTTP :status). If an update or restart was just requested, try again in a minute; otherwise check on the node: systemctl status virthub-agent and journalctl -u virthub-agent -n 100."
+    "agent na węźle nie odpowiada (HTTP :status). Jeśli przed chwilą zlecono aktualizację lub restart, spróbuj za minutę; inaczej sprawdź na węźle: systemctl status virthub-agent oraz journalctl -u virthub-agent -n 100.": "the node agent is not responding (HTTP :status). If an update or restart was just requested, try again in a minute; otherwise check on the node: systemctl status virthub-agent and journalctl -u virthub-agent -n 100.",
+    "Raport jest sprzed :ago — węzeł od tego czasu go nie odświeżył, więc może nie pokazywać obecnego jądra ani pakietów. Kliknij „Sprawdź teraz”; jeśli wyjdzie błąd, agent na węźle nie działa (systemctl status virthub-agent).": "This report is :ago old. The node has not refreshed it since, so it may not show the current kernel or packages. Click \"Check now\"; if that fails, the node agent is not running (systemctl status virthub-agent).",
+    "Maszyny na starej wersji QEMU (:count)": "Machines on an old QEMU version (:count)",
+    "Wystartowały przed aktualizacją QEMU, więc poprawki jeszcze ich nie chronią. Wyłącz i włącz każdą z nich (restart systemu wewnątrz maszyny nie wystarcza) — najlepiej po uzgodnieniu z klientem.": "They started before QEMU was updated, so the fixes do not protect them yet. Power each one off and on (a reboot inside the machine is not enough), ideally after agreeing it with the customer.",
+    "Aktualizacja w kolejce — węzeł zaraz ją podejmie.": "Update queued. The node will pick it up shortly.",
+    "Trwa aktualizacja: instalacja poprawek jądra i QEMU/libvirt, potem restart agenta…": "Updating: installing kernel and QEMU/libvirt patches, then restarting the agent…",
+    "Agent restartuje się po aktualizacji — czekam, aż wstanie…": "The agent is restarting after the update. Waiting for it to come back…",
+    "Usługa aktualizacji na węźle nie odebrała zlecenia. Zaktualizuj węzeł raz ręcznie (update-node.sh).": "The update service on the node did not pick up the request. Update the node once by hand (update-node.sh).",
+    "Aktualizacja nie powiodła się:": "Update failed:",
+    "Aktualizacja zakończona — pobieram świeży raport…": "Update finished. Fetching a fresh report…",
+    "Instaluje najnowsze jądro, QEMU, libvirt i Incusa z repozytorium i włącza automatyczne poprawki bezpieczeństwa (bez automatycznego restartu).": "Installs the latest kernel, QEMU, libvirt and Incus from the repository and enables automatic security updates (no automatic reboot)."
 }
