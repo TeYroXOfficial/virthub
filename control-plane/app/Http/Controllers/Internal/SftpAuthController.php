@@ -44,7 +44,7 @@ class SftpAuthController extends Controller
             return $this->deny(404);
         }
 
-        if (! $this->hasValidNodeSignature($request,(string) $app->hypervisor->callback_secret)) {
+        if (! $this->hasValidNodeSignature($request, (string) $app->hypervisor->callback_secret)) {
             Log::warning(__('Odrzucono logowanie SFTP z nieprawidłowym podpisem węzła'), ['app' => $app->uuid, 'ip' => $request->ip()]);
 
             return $this->deny(401);

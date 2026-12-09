@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Web;
 
+use App\Domain\Mail\TemplateMailer;
 use App\Http\Controllers\Controller;
 use App\Models\AuditLog;
 use App\Models\User;
@@ -53,7 +54,7 @@ class PasswordResetController extends Controller
                 $user->forceFill(['password' => $password, 'remember_token' => Str::random(60)])->save();
                 event(new PasswordReset($user));
                 AuditLog::record('account.password_reset', $user, [], $user);
-                app(\App\Domain\Mail\TemplateMailer::class)->send($user, 'account.password_changed', ['ip' => $request->ip()]);
+                app(TemplateMailer::class)->send($user, 'account.password_changed', ['ip' => $request->ip()]);
             },
         );
 

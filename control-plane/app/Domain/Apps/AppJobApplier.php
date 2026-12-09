@@ -2,6 +2,8 @@
 
 namespace App\Domain\Apps;
 
+use App\Domain\Apps\Content\ContentManager;
+use App\Domain\Mail\Notify;
 use App\Models\AppJob;
 use App\Models\AppServer;
 
@@ -15,10 +17,10 @@ class AppJobApplier
             return;
         }
 
-        if (in_array($job->action, \App\Domain\Apps\Content\ContentManager::ACTIONS, true)) {
+        if (in_array($job->action, ContentManager::ACTIONS, true)) {
             $status = $state['status'] ?? 'failed';
             if (in_array($status, ['done', 'failed'], true)) {
-                app(\App\Domain\Apps\Content\ContentManager::class)->applyResult($job, $status === 'done', $state['error'] ?? __('Węzeł nie podał przyczyny.'));
+                app(ContentManager::class)->applyResult($job, $status === 'done', $state['error'] ?? __('Węzeł nie podał przyczyny.'));
             }
 
             return;
@@ -52,7 +54,7 @@ class AppJobApplier
         ])->save();
 
         if ($job->server && ($job->action === 'reinstall' || ($job->action === 'install' && $firstInstall))) {
-            app(\App\Domain\Mail\Notify::class)->app($job->server, $job->action === 'reinstall' ? 'app.reinstalled' : 'app.created');
+            app(Notify::class)->app($job->server, $job->action === 'reinstall' ? 'app.reinstalled' : 'app.created');
         }
     }
 

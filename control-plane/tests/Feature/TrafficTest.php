@@ -3,10 +3,8 @@
 namespace Tests\Feature;
 
 use App\Domain\Metrics\Traffic;
-use App\Enums\ServerState;
 use App\Models\Hypervisor;
 use App\Models\Server;
-use App\Models\ServerJob;
 use App\Models\ServerTraffic;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;

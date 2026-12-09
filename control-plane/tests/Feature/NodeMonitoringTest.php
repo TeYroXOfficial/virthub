@@ -6,6 +6,7 @@ use App\Domain\Apps\AppProvisioner;
 use App\Domain\Apps\EggImporter;
 use App\Models\AppEgg;
 use App\Models\AppPlan;
+use App\Models\AppServer;
 use App\Models\Hypervisor;
 use App\Models\HypervisorGroup;
 use App\Models\Server;
@@ -37,7 +38,7 @@ class NodeMonitoringTest extends TestCase
         ]);
     }
 
-    private function app(): \App\Models\AppServer
+    private function app(): AppServer
     {
         app(EggImporter::class)->importBuiltin();
         $plan = AppPlan::query()->create(['name' => 'S', 'memory_mb' => 2048, 'cpu_percent' => 100, 'disk_mb' => 4096, 'ports' => 1]);

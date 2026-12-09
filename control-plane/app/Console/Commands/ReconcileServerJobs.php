@@ -4,7 +4,9 @@ namespace App\Console\Commands;
 
 use App\Domain\Agent\AgentClient;
 use App\Domain\Agent\AgentException;
+use App\Domain\Apps\AppJobApplier;
 use App\Domain\Provisioning\AgentResultApplier;
+use App\Models\AppJob;
 use App\Models\ServerJob;
 use Illuminate\Console\Command;
 
@@ -77,9 +79,9 @@ class ReconcileServerJobs extends Command
     /** To samo dla instalacji aplikacji — callback mógł nie dotrzeć. */
     private function reconcileApps(int $staleSeconds): void
     {
-        $applier = app(\App\Domain\Apps\AppJobApplier::class);
-        $jobs = \App\Models\AppJob::query()
-            ->whereIn('status', [\App\Models\AppJob::STATUS_QUEUED, \App\Models\AppJob::STATUS_RUNNING])
+        $applier = app(AppJobApplier::class);
+        $jobs = AppJob::query()
+            ->whereIn('status', [AppJob::STATUS_QUEUED, AppJob::STATUS_RUNNING])
             ->whereNotNull('agent_job_id')
             ->where('updated_at', '<=', now()->subSeconds($staleSeconds))
             ->with('server.hypervisor')

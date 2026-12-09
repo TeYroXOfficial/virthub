@@ -4,11 +4,11 @@ namespace Tests\Feature;
 
 use App\Domain\Provisioning\IpAllocator;
 use App\Models\Hypervisor;
-use App\Models\IpAddress;
 use App\Models\IpPool;
 use App\Models\Server;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Testing\TestResponse;
 use Tests\TestCase;
 
 /** Sieć: bloki IP (tworzenie, edycja, dodawanie adresów, resolwery) i przegląd adresów. */
@@ -37,7 +37,7 @@ class NetworkBlocksTest extends TestCase
         return IpPool::query()->latest('id')->firstOrFail();
     }
 
-    private function add(IpPool $pool, array $data): \Illuminate\Testing\TestResponse
+    private function add(IpPool $pool, array $data): TestResponse
     {
         return $this->actingAs($this->admin)->post(route('panel.admin.ip-pools.addresses', $pool), $data);
     }

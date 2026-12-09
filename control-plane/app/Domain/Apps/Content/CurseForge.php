@@ -90,6 +90,7 @@ class CurseForge
             'modLoaderType' => $loader ? (self::LOADER_TYPES[$loader] ?? null) : null,
             'pageSize' => 30,
         ], fn ($v) => $v !== null);
+
         return ContentHttp::cached("curseforge:files:{$modId}:".md5(json_encode($params)), ContentHttp::LISTS, fn () => array_map(
             fn ($f) => $this->file($f),
             ContentHttp::json($this->client()->get(self::API.'/mods/'.(int) $modId.'/files', $params), self::NAME)['data'] ?? [],

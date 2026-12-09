@@ -3,6 +3,7 @@
 namespace App\Domain\Apps\Content;
 
 use Illuminate\Http\Client\Pool;
+use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Cache;
 
 /**
@@ -57,7 +58,7 @@ class Ftb
         ));
         foreach ($missing as $id) {
             $response = $responses[(string) $id] ?? null;
-            if ($response instanceof \Illuminate\Http\Client\Response && $response->successful() && is_array($response->json())) {
+            if ($response instanceof Response && $response->successful() && is_array($response->json())) {
                 Cache::flexible('content:ftb:pack:'.$id, ContentHttp::DETAILS, fn () => $this->trim($response->json()));
             }
         }

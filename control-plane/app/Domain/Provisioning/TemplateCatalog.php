@@ -4,6 +4,7 @@ namespace App\Domain\Provisioning;
 
 use App\Models\OsTemplate;
 use App\Models\OsTemplateGroup;
+use App\Models\TemplateDownload;
 use Illuminate\Support\Collection;
 
 /**
@@ -25,7 +26,7 @@ class TemplateCatalog
             ->whereIn('virtualization', $virtualizations)
             // Obraz KVM z katalogu jest do wyboru, gdy choć jeden węzeł go już pobrał.
             ->where(fn ($q) => $q->where(fn ($q) => $q->whereNull('source_url')->whereNull('build_recipe'))->orWhere('virtualization', 'lxc')
-                ->orWhereHas('downloads', fn ($d) => $d->where('status', \App\Models\TemplateDownload::STATUS_READY)))
+                ->orWhereHas('downloads', fn ($d) => $d->where('status', TemplateDownload::STATUS_READY)))
             ->get()
             ->filter(fn (OsTemplate $t) => $t->group === null || $t->group->is_active);
 

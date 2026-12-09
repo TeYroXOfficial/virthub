@@ -6,6 +6,7 @@ use App\Jobs\PrefetchTemplateJob;
 use App\Models\Hypervisor;
 use App\Models\OsTemplate;
 use App\Models\TemplateDownload;
+use Illuminate\Support\Collection;
 
 /**
  * Rozsyłanie szablonów na węzły: kontenerów i obrazów KVM z katalogu.
@@ -104,7 +105,7 @@ class TemplateDistributor
         return true;
     }
 
-    /** @return \Illuminate\Support\Collection<int, Hypervisor> */
+    /** @return Collection<int, Hypervisor> */
     private function nodesFor(OsTemplate $template)
     {
         return Hypervisor::query()

@@ -3,11 +3,12 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Domain\Network\IpPoolManager;
+use App\Domain\Network\ReverseDns;
 use App\Domain\Provisioning\IpAllocator;
 use App\Http\Controllers\Controller;
 use App\Models\AuditLog;
-use App\Models\HypervisorGroup;
 use App\Models\Hypervisor;
+use App\Models\HypervisorGroup;
 use App\Models\IpAddress;
 use App\Models\IpPool;
 use Illuminate\Http\JsonResponse;
@@ -129,7 +130,7 @@ class IpPoolController extends Controller
             'rdns' => ['nullable', 'string', 'max:253'],
         ]);
 
-        app(\App\Domain\Network\ReverseDns::class)->set($address, $validated['rdns'] ?? null, $request->user(), asStaff: true);
+        app(ReverseDns::class)->set($address, $validated['rdns'] ?? null, $request->user(), asStaff: true);
 
         return response()->json([
             'message' => __('Zapisano rekord PTR. Propagacja u dostawcy może potrwać do kilku godzin.'),

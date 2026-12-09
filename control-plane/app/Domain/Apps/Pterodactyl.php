@@ -4,6 +4,7 @@ namespace App\Domain\Apps;
 
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\PendingRequest;
+use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
 
 /**
@@ -158,7 +159,7 @@ class Pterodactyl
     }
 
     /** @return array<string, mixed> */
-    private function json(\Illuminate\Http\Client\Response $response): array
+    private function json(Response $response): array
     {
         if ($response->status() === 401 || $response->status() === 403) {
             throw new \RuntimeException(__('Pterodactyl odrzucił klucz API (HTTP :status) — sprawdź klucz i jego uprawnienia.', ['status' => $response->status()]));

@@ -5,11 +5,12 @@ namespace App\Http\Controllers\Web;
 use App\Domain\Apps\Pterodactyl;
 use App\Domain\Apps\PterodactylMigrator;
 use App\Http\Controllers\Controller;
-use App\Models\AppServer;
+use App\Models\AuditLog;
 use App\Models\Hypervisor;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Crypt;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 /**
@@ -34,7 +35,7 @@ class PterodactylMigrationController extends Controller
         }
 
         // Serwery już przeniesione z tego panelu — żeby nie przenieść drugi raz.
-        $migrated = \App\Models\AuditLog::query()->where('action', 'app.migrated')->get()
+        $migrated = AuditLog::query()->where('action', 'app.migrated')->get()
             ->filter(fn ($log) => ($log->meta['from'] ?? null) === ($credentials['url'] ?? null))
             ->map(fn ($log) => $log->meta['identifier'] ?? null)->filter()->flip();
 
@@ -103,7 +104,7 @@ class PterodactylMigrationController extends Controller
                 if ($result['password']) {
                     $created[] = ['email' => $result['app']->user->email, 'password' => $result['password']];
                 }
-            } catch (\DomainException|\RuntimeException|\Illuminate\Validation\ValidationException $e) {
+            } catch (\DomainException|\RuntimeException|ValidationException $e) {
                 $errors[] = ($server['name'] ?? $server['identifier']).': '.$e->getMessage();
             }
         }

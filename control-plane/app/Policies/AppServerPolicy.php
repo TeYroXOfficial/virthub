@@ -2,6 +2,7 @@
 
 namespace App\Policies;
 
+use App\Domain\Billing\Billing;
 use App\Models\AppServer;
 use App\Models\User;
 
@@ -21,7 +22,7 @@ class AppServerPolicy
     public function create(User $user): bool
     {
         // Z włączonym billingiem klient zamawia przez sklep (płatność przed utworzeniem).
-        if (\App\Domain\Billing\Billing::enabled() && ! $user->isStaff()) {
+        if (Billing::enabled() && ! $user->isStaff()) {
             return false;
         }
 

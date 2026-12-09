@@ -7,17 +7,21 @@ use App\Domain\Apps\AppJobApplier;
 use App\Domain\Apps\AppPayload;
 use App\Domain\Apps\AppProvisioner;
 use App\Domain\Apps\VariableRules;
+use App\Domain\Billing\Billing;
 use App\Domain\Console\ConsoleSessions;
 use App\Http\Controllers\Controller;
 use App\Models\AppEgg;
 use App\Models\AppJob;
 use App\Models\AppPlan;
 use App\Models\AppServer;
+use App\Models\AuditLog;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Rules\Password;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
@@ -43,7 +47,7 @@ class AppController extends Controller
 
     public function create(Request $request): View|RedirectResponse
     {
-        if (\App\Domain\Billing\Billing::enabled() && ! $request->user()->isStaff()) {
+        if (Billing::enabled() && ! $request->user()->isStaff()) {
             return redirect()->route('panel.store');
         }
         $this->authorize('create', AppServer::class);
@@ -102,13 +106,13 @@ class AppController extends Controller
         $this->authorize('operate', $app);
         $data = $request->validate([
             'mode' => ['required', Rule::in(['generate', 'set', 'panel'])],
-            'password' => ['nullable', 'required_if:mode,set', 'confirmed', \Illuminate\Validation\Rules\Password::min(10)],
+            'password' => ['nullable', 'required_if:mode,set', 'confirmed', Password::min(10)],
         ]);
 
         $redirect = redirect()->route('panel.apps.show', $app);
         switch ($data['mode']) {
             case 'generate':
-                $password = \Illuminate\Support\Str::password(20, symbols: false);
+                $password = Str::password(20, symbols: false);
                 $app->forceFill(['sftp_password' => $password])->save();
                 $redirect->with('sftp_password', $password)->with('status', __('Nowe hasło SFTP ustawione — zapisz je, zobaczysz je tylko teraz.'));
                 break;
@@ -120,7 +124,7 @@ class AppController extends Controller
                 $app->forceFill(['sftp_password' => null])->save();
                 $redirect->with('status', __('SFTP używa teraz hasła do panelu.'));
         }
-        \App\Models\AuditLog::record('app.sftp_password', $app, ['mode' => $data['mode']], $request->user());
+        AuditLog::record('app.sftp_password', $app, ['mode' => $data['mode']], $request->user());
 
         return $redirect;
     }

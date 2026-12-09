@@ -2,6 +2,7 @@
 
 namespace App\Domain\Provisioning;
 
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 
@@ -18,7 +19,7 @@ class CloudImageChecksum
         $body = Cache::remember('cloud-image-sums:'.md5($checksumUrl), now()->addMinutes(10), function () use ($checksumUrl) {
             try {
                 $response = Http::timeout(30)->withHeaders(['User-Agent' => 'VirtHub-Panel'])->get($checksumUrl);
-            } catch (\Illuminate\Http\Client\ConnectionException $e) {
+            } catch (ConnectionException $e) {
                 throw new \RuntimeException(__('Nie udało się pobrać sum kontrolnych (:url): :error', ['url' => $checksumUrl, 'error' => $e->getMessage()]), 0, $e);
             }
             if (! $response->successful()) {

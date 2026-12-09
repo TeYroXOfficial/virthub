@@ -4,8 +4,12 @@ namespace Tests\Feature;
 
 use App\Domain\Apps\AppJobApplier;
 use App\Domain\Apps\AppProvisioner;
+use App\Domain\Apps\Content\ContentException;
 use App\Domain\Apps\Content\ContentManager;
+use App\Domain\Apps\Content\Ftb;
 use App\Domain\Apps\Content\Loaders;
+use App\Domain\Apps\Content\ModpackResolver;
+use App\Domain\Apps\Content\ServerProfile;
 use App\Domain\Apps\EggImporter;
 use App\Jobs\InstallAppJob;
 use App\Jobs\InstallContentJob;
@@ -293,7 +297,7 @@ class AppContentTest extends TestCase
             'api.feed-the-beast.com/v1/modpacks/public/modpack/2' => Http::response($pack(2)),
             'api.feed-the-beast.com/v1/modpacks/public/modpack/3' => Http::response($pack(3)),
         ]);
-        $ftb = app(\App\Domain\Apps\Content\Ftb::class);
+        $ftb = app(Ftb::class);
 
         $first = $ftb->search('', 1);
         $this->assertSame(['Paczka 1', 'Paczka 2', 'Paczka 3'], array_column($first['items'], 'name'));
@@ -432,7 +436,7 @@ class AppContentTest extends TestCase
         $this->assertSame('1.20.1', $app->minecraft['mc']);
         $this->assertSame('Super Pack', $app->minecraft['modpack']['name']);
         $this->assertSame(0, $app->addons()->count());
-        $this->assertSame('mod', (new \App\Domain\Apps\Content\ServerProfile($app))->addonKind());
+        $this->assertSame('mod', (new ServerProfile($app))->addonKind());
     }
 
     public function test_czysty_forge_z_czyszczeniem_swiata(): void
@@ -532,7 +536,7 @@ class AppContentTest extends TestCase
         $app = $this->paper->fresh();
         $this->assertSame('paper', $app->minecraft['platform']);
         $this->assertSame('196', $app->minecraft['loader_version']);
-        $this->assertSame('plugin', (new \App\Domain\Apps\Content\ServerProfile($app))->addonKind());
+        $this->assertSame('plugin', (new ServerProfile($app))->addonKind());
 
         $this->actingAs($this->customer)->post(route('panel.apps.loader.install', $this->paper), ['loader' => 'purpur', 'mc' => '1.20.1', 'eula' => '1']);
         $this->runQueued();
@@ -603,7 +607,7 @@ class AppContentTest extends TestCase
             ]]),
         ]);
         $content = app(ContentManager::class);
-        $profile = new \App\Domain\Apps\Content\ServerProfile($this->paper);
+        $profile = new ServerProfile($this->paper);
 
         $content->search('modpack', 'modrinth', '', 1, $profile);
         $this->assertContains(['server_side:required', 'server_side:optional'], json_decode($queries[0]['facets'], true));
@@ -612,7 +616,7 @@ class AppContentTest extends TestCase
         $this->assertSame(['Z serwerem'], array_column($cf['items'], 'name'));
         $this->assertSame(['10'], array_column($content->versions('modpack', 'curseforge', '1', $profile), 'id'));
 
-        $this->expectException(\App\Domain\Apps\Content\ContentException::class);
+        $this->expectException(ContentException::class);
         $content->project('modpack', 'modrinth', 'CLIENT');
     }
 
@@ -642,7 +646,7 @@ class AppContentTest extends TestCase
             'api.feed-the-beast.com/v1/modpacks/public/modpack/100' => Http::response(['id' => 100, 'name' => 'StoneBlock 3', 'installs' => 1, 'art' => []]),
         ]);
 
-        $plan = app(\App\Domain\Apps\Content\ModpackResolver::class)->resolve('ftb', '100', '2000');
+        $plan = app(ModpackResolver::class)->resolve('ftb', '100', '2000');
         $this->assertSame(['mods/a.jar', 'config/x.toml'], array_column($plan['steps'], 'path'));
         $this->assertSame('forge', $plan['loader']);
         $this->assertSame(17, $plan['java']);

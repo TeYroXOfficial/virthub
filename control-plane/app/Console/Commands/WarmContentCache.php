@@ -8,6 +8,7 @@ use App\Domain\Apps\Content\Loaders;
 use App\Domain\Apps\Content\ServerProfile;
 use App\Models\AppServer;
 use Illuminate\Console\Command;
+use Illuminate\Http\Client\ConnectionException;
 
 /**
  * Rozgrzewa cache katalogów modpacków, pluginów i modów, żeby klienci nie
@@ -32,7 +33,7 @@ class WarmContentCache extends Command
                 $warmed++;
 
                 return $result;
-            } catch (ContentException|\Illuminate\Http\Client\ConnectionException $e) {
+            } catch (ContentException|ConnectionException $e) {
                 $errors[] = $e->getMessage();
 
                 return null;

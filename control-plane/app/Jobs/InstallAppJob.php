@@ -6,6 +6,7 @@ use App\Domain\Agent\AgentClient;
 use App\Domain\Agent\AgentException;
 use App\Domain\Apps\AppJobApplier;
 use App\Domain\Apps\AppPayload;
+use App\Domain\Apps\PterodactylMigrator;
 use App\Models\AppJob;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
@@ -48,7 +49,7 @@ class InstallAppJob implements ShouldQueue
         if (! empty($job->payload['pterodactyl'])) {
             // Migracja: pliki serwera z Pterodactyla zamiast skryptu instalacji eggu.
             try {
-                $spec['install'] = app(\App\Domain\Apps\PterodactylMigrator::class)->installFor($job);
+                $spec['install'] = app(PterodactylMigrator::class)->installFor($job);
             } catch (\RuntimeException $e) {
                 $applier->fail($job, __('Migracja z Pterodactyla: :error', ['error' => $e->getMessage()]));
 
