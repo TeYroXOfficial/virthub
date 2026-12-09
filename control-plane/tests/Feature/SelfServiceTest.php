@@ -82,6 +82,18 @@ class SelfServiceTest extends TestCase
 
         $this->build();
         $own = Server::where('resource_pack_id', $this->pack->id)->firstOrFail();
+
+        // Domyślnie maszyny z pakietu usuwa obsługa.
+        $this->actingAs($this->customer)->get(route('panel.self-service'))->assertOk()
+            ->assertSee('Maszyny z tego pakietu usuwa obsługa')->assertDontSee(route('panel.self-service.destroy', $own), false);
+        $this->actingAs($this->customer)->delete(route('panel.self-service.destroy', $own))->assertSessionHasErrors('pack');
+        $this->assertFalse($this->customer->can('destroy', $own));
+        $this->assertSame(0, ServerJob::where('action', 'delete')->count());
+
+        // Administrator pozwala klientowi usuwać maszyny z tego pakietu.
+        $this->pack->update(['customer_can_delete' => true]);
+        $own->refresh();
+        $this->actingAs($this->customer)->get(route('panel.self-service'))->assertSee(route('panel.self-service.destroy', $own), false);
         $this->actingAs($this->customer)->delete(route('panel.self-service.destroy', $own))->assertRedirect(route('panel.self-service'));
         $this->assertSame(1, ServerJob::where('action', 'delete')->where('server_id', $own->id)->count());
     }

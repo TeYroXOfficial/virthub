@@ -18,4 +18,5 @@
     <div class="field"><label>{{ __('Wspólny transfer (GB / mies.)') }}</label><input name="traffic_gb" type="number" min="1" value="{{ $p?->traffic_gb ?? old('traffic_gb') }}" placeholder="{{ __('osobno dla każdej maszyny') }}">
         <div class="hint">{{ __('Jeden limit dla wszystkich maszyn pakietu zamiast limitu z pakietu VPS.') }}</div></div>
 </div>
-<label class="check-line" style="margin-bottom:10px"><input type="checkbox" name="is_active" value="1" @checked($p?->is_active ?? true)> {{ __('Aktywny') }}</label>
+<label class="check-line" style="margin-bottom:6px"><input type="checkbox" name="is_active" value="1" @checked($p?->is_active ?? true)> {{ __('Aktywny') }}</label>
+<label class="check-line" style="margin-bottom:10px"><input type="checkbox" name="customer_can_delete" value="1" @checked($p?->customer_can_delete ?? false)> {{ __('Klient może sam usuwać maszyny z pakietu (zasoby wracają do budżetu)') }}</label>

@@ -15,10 +15,10 @@ class ResourcePack extends Model
 {
     protected $fillable = [
         'user_id', 'name', 'vcpu', 'ram_mb', 'disk_gb', 'max_servers', 'vps_package_id',
-        'price_vcpu_hour', 'price_ram_gb_hour', 'price_disk_gb_hour', 'is_active', 'traffic_gb', 'price_ip_hour',
+        'price_vcpu_hour', 'price_ram_gb_hour', 'price_disk_gb_hour', 'is_active', 'traffic_gb', 'price_ip_hour', 'customer_can_delete',
     ];
 
-    protected $attributes = ['is_active' => true, 'max_servers' => 5];
+    protected $attributes = ['is_active' => true, 'max_servers' => 5, 'customer_can_delete' => false];
 
     protected function casts(): array
     {
@@ -26,7 +26,7 @@ class ResourcePack extends Model
             'vcpu' => 'integer', 'ram_mb' => 'integer', 'disk_gb' => 'integer', 'max_servers' => 'integer',
             'price_vcpu_hour' => 'integer', 'price_ram_gb_hour' => 'integer', 'price_disk_gb_hour' => 'integer',
             'traffic_gb' => 'integer', 'price_ip_hour' => 'integer',
-            'billed_until' => 'datetime', 'suspended_at' => 'datetime', 'is_active' => 'boolean',
+            'billed_until' => 'datetime', 'suspended_at' => 'datetime', 'is_active' => 'boolean', 'customer_can_delete' => 'boolean',
         ];
     }
 

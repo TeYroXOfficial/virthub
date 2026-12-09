@@ -3326,7 +3326,6 @@
     "Nie ma konta z takim adresem e-mail.": "There is no account with this e-mail address.",
     "Pakiet zasobów :name przydzielony :email.": "Resource pack :name assigned to :email.",
     "Zapisano pakiet zasobów :name.": "Resource pack :name saved.",
-    "Pakiet ma maszyny — klient musi je najpierw usunąć (albo usuń je w administracji).": "The pack has machines — the customer must delete them first (or delete them in the administration area).",
     "Pakiet zasobów usunięty.": "Resource pack deleted.",
     "Samoobsługa": "Self-service",
     "Samoobsługa: klient dostaje budżet vCPU, RAM i dysku i sam buduje oraz usuwa maszyny w jego ramach. Opcjonalne stawki godzinowe pobierane są z portfela; brak środków zawiesza maszyny pakietu do doładowania.": "Self-service: the customer gets a budget of vCPU, RAM and disk and builds and deletes machines within it. Optional hourly rates are charged from the wallet; insufficient funds suspend the pack's machines until the wallet is topped up.",
@@ -3341,7 +3340,6 @@
     "Grosze / vCPU / h": "Cents / vCPU / h",
     "Grosze / GB RAM / h": "Cents / GB RAM / h",
     "Grosze / GB dysku / h": "Cents / GB disk / h",
-    "Twórz i usuwaj maszyny dowolnej wielkości w ramach swojego pakietu zasobów.": "Create and delete machines of any size within your resource pack.",
     "zawieszony — doładuj portfel": "suspended — top up your wallet",
     "Stawki za godzinę: :cpu / vCPU, :ram / GB RAM, :disk / GB dysku — pobierane z portfela.": "Hourly rates: :cpu / vCPU, :ram / GB RAM, :disk / GB disk — charged from the wallet.",
     "Usunąć :hostname razem z dyskiem? Tego nie da się cofnąć.": "Delete :hostname together with its disk? This cannot be undone.",
@@ -4450,5 +4448,10 @@
     "Usługa aktualizacji na węźle nie odebrała zlecenia. Zaktualizuj węzeł raz ręcznie (update-node.sh).": "The update service on the node did not pick up the request. Update the node once by hand (update-node.sh).",
     "Aktualizacja nie powiodła się:": "Update failed:",
     "Aktualizacja zakończona — pobieram świeży raport…": "Update finished. Fetching a fresh report…",
-    "Instaluje najnowsze jądro, QEMU, libvirt i Incusa z repozytorium i włącza automatyczne poprawki bezpieczeństwa (bez automatycznego restartu).": "Installs the latest kernel, QEMU, libvirt and Incus from the repository and enables automatic security updates (no automatic reboot)."
+    "Instaluje najnowsze jądro, QEMU, libvirt i Incusa z repozytorium i włącza automatyczne poprawki bezpieczeństwa (bez automatycznego restartu).": "Installs the latest kernel, QEMU, libvirt and Incus from the repository and enables automatic security updates (no automatic reboot).",
+    "Twórz maszyny dowolnej wielkości w ramach swojego pakietu zasobów.": "Create machines of any size within your resource pack.",
+    "Pakiet ma maszyny — usuń je najpierw w administracji.": "The pack still has machines. Delete them in administration first.",
+    "Maszyny z tego pakietu usuwa obsługa — napisz zgłoszenie.": "Machines in this pack are deleted by support. Open a ticket.",
+    "Klient może sam usuwać maszyny z pakietu (zasoby wracają do budżetu)": "The customer can delete machines in the pack (resources return to the budget)",
+    "Maszyny z tego pakietu usuwa obsługa — napisz zgłoszenie, a ich zasoby wrócą do pakietu.": "Machines in this pack are deleted by support. Open a ticket and their resources return to the pack."
 }

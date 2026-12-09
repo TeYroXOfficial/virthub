@@ -4,7 +4,7 @@
 
 @section('content')
     <div class="page-header"><div><h1>{{ __('Samoobsługa') }}</h1>
-        <p class="lede">{{ __('Twórz i usuwaj maszyny dowolnej wielkości w ramach swojego pakietu zasobów.') }}</p></div></div>
+        <p class="lede">{{ __('Twórz maszyny dowolnej wielkości w ramach swojego pakietu zasobów.') }}</p></div></div>
     @error('pack') <div class="alert alert-error"><div>{{ $message }}</div></div> @enderror
 
     @foreach ($packs as $pack)
@@ -52,15 +52,20 @@
                                 <td>{{ $server->template?->name }}</td>
                                 <td>{{ $server->state->label() }}</td>
                                 <td style="text-align:right">
+                                    @if ($pack->customer_can_delete)
                                     <form method="POST" action="{{ route('panel.self-service.destroy', $server) }}" style="margin:0"
                                           data-confirm="{{ __('Usunąć :hostname razem z dyskiem? Tego nie da się cofnąć.', ['hostname' => $server->hostname]) }}">
                                         @csrf @method('DELETE') <button class="btn btn-sm btn-danger" type="submit" @disabled($server->state->isTransitioning())>{{ __('Usuń') }}</button>
                                     </form>
+                                    @endif
                                 </td>
                             </tr>
                         @endforeach
                         </tbody>
                     </table>
+                    @unless ($pack->customer_can_delete)
+                        <p class="hint" style="margin:8px 0 0">{{ __('Maszyny z tego pakietu usuwa obsługa — napisz zgłoszenie, a ich zasoby wrócą do pakietu.') }}</p>
+                    @endunless
                 </div>
             @endif
 
